@@ -1,0 +1,19 @@
+# Settings for the Traefik Helm chart on the local kind cluster.
+#
+# Install:  helm install traefik traefik/traefik --namespace traefik --create-namespace -f cluster/traefik-values.yaml
+
+# Run on the node that has ports 80/443 opened (see kind-config.yaml).
+nodeSelector:
+  ingress-ready: "true"
+# That node is the control-plane, which normally refuses app pods. This allows it.
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+# Listen directly on the node's ports 80 and 443.
+ports:
+  web:
+    hostPort: 80
+  websecure:
+    hostPort: 443

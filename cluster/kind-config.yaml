@@ -7,4 +7,15 @@ apiVersion: kind.x-k8s.io/v1alpha4
 name: workout-logger
 nodes:
   - role: control-plane   # runs Kubernetes itself (API server, scheduler, ...)
+    # The ingress controller runs on this node, and these ports connect
+    # localhost:80 and :443 on your computer to it.
+    labels:
+      ingress-ready: "true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
   - role: worker          # runs your app's containers
