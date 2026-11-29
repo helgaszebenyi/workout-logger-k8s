@@ -1,0 +1,19 @@
+# The entrance from outside the cluster: every request to http://localhost
+# goes to the web Service. nginx in the web pod forwards /api to the API itself.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: workout-logger
+  namespace: workout-logger
+spec:
+  ingressClassName: traefik   # which controller handles this Ingress
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http
