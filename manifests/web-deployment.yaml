@@ -1,0 +1,44 @@
+# Runs nginx serving the built React app. It forwards /api to the api Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: workout-logger
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/helgaszebenyi/workout-logger-web:sha-2d4f7f0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # The api Service's name: Kubernetes DNS turns it into the right address.
+            - name: API_UPSTREAM
+              value: http://api:8080
+          # Every key in the ConfigMap becomes an environment variable
+          # (FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, ...). At start-up the
+          # container writes them into config.js for the browser.
+          envFrom:
+            - configMapRef:
+                name: firebase-web-config
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
