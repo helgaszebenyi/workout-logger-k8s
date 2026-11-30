@@ -1,0 +1,8 @@
+# Settings for the metrics-server Helm chart on the local kind cluster.
+#
+# Install:  helm install metrics-server metrics-server/metrics-server --namespace kube-system -f cluster/metrics-server-values.yaml
+
+args:
+  # kind's nodes use self-signed certificates, so skip that check.
+  # Only for local clusters; real clusters have proper certificates.
+  - --kubelet-insecure-tls
