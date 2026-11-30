@@ -1,0 +1,19 @@
+# Development: one copy of each part, gets new versions first.
+# Apply:  kubectl apply -k overlays/dev
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+# Adds environment=dev to every object and pod, so you can tell them apart.
+labels:
+  - pairs:
+      environment: dev
+    includeTemplates: true
+
+# Which version runs here. Upgrading = changing these tags in a pull request.
+images:
+  - name: ghcr.io/helgaszebenyi/workout-logger-api
+    newTag: sha-2d4f7f0
+  - name: ghcr.io/helgaszebenyi/workout-logger-web
+    newTag: sha-2d4f7f0
