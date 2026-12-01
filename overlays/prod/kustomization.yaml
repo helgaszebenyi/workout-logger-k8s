@@ -1,4 +1,4 @@
-# Production: two copies of each part, so one can fail or restart
+# Production: never fewer than two copies, so one can fail or restart
 # without the app going down. Gets new versions after dev has proven them.
 # Apply:  kubectl apply -k overlays/prod
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -11,11 +11,23 @@ labels:
       environment: prod
     includeTemplates: true
 
+# The web frontend has a fixed number of copies.
 replicas:
-  - name: api
-    count: 2
   - name: web
     count: 2
+
+# The API's copies are managed by its autoscaler: here we only change its range.
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+      - op: replace
+        path: /spec/maxReplicas
+        value: 5
 
 images:
   - name: ghcr.io/helgaszebenyi/workout-logger-api
