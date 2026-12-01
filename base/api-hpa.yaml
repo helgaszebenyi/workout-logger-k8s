@@ -1,0 +1,21 @@
+# Adds API copies when they're busy, and removes them when it's quiet.
+# "Busy" = average CPU above 70% of what each pod requested (70% of 100m = 70m).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: workout-logger
+spec:
+  scaleTargetRef:          # which Deployment to scale
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

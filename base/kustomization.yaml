@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - api-deployment.yaml
   - api-service.yaml
+  - api-hpa.yaml
   - web-deployment.yaml
   - web-service.yaml
   - ingress.yaml
