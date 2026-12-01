@@ -24,7 +24,7 @@ spec:
             - name: http
               containerPort: 8080
           env:
-            # The api Service's name: Kubernetes DNS turns it into the right address. 
+            # The api Service's name: Kubernetes DNS turns it into the right address.
             - name: API_UPSTREAM
               value: http://api:8080
           # Every key in the ConfigMap becomes an environment variable
@@ -33,6 +33,14 @@ spec:
           envFrom:
             - configMapRef:
                 name: firebase-web-config
+          # nginx serving static files needs very little.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
           livenessProbe:
             httpGet:
               path: /healthz

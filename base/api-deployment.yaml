@@ -7,18 +7,19 @@ metadata:
   labels:
     app: api
 spec:
-  replicas: 1                     # how many copies (pods) to keep running
+  # No "replicas" here: the HorizontalPodAutoscaler (api-hpa.yaml) decides
+  # how many copies run. Setting it here would reset its choice on every apply.
   selector:
     matchLabels:
-      app: api                    # "the pods with this label are mine"
-  template:                       # the blueprint for each pod
+      app: api
+  template:
     metadata:
       labels:
         app: api
     spec:
       containers:
         - name: api
-          # The immutable tag CI published for one exact commit.
+          # The tag (which version) is set by each overlay.
           image: ghcr.io/helgaszebenyi/workout-logger-api
           ports:
             - name: http
@@ -28,6 +29,15 @@ spec:
               value: "8080"
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: /secrets/service-account.json
+          # Requests: what the pod is guaranteed (and what autoscaling measures against).
+          # Limits: the most it may use. Going over the memory limit restarts the container.
+          resources:
+            requests:
+              cpu: 100m        # a tenth of a CPU core
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           volumeMounts:
             # The Secret appears as a file: /secrets/service-account.json
             - name: firebase-key
